@@ -1,5 +1,8 @@
 name: Alaap CI — Backend, Admin & Mobile APK Build
 
+permissions:
+  contents: write
+
 on:
   push:
     branches: [ main, master ]
@@ -73,11 +76,11 @@ jobs:
           else
             echo 'newArchEnabled=false' >> mobile/android/gradle.properties
           fi
-          # Remove unsupported RN 0.76 lint/release blockers & include arm64-v8a + armeabi-v7a
+          # Include arm64-v8a + armeabi-v7a for real Android phones
           if grep -q '^reactNativeArchitectures=' mobile/android/gradle.properties; then
             sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=armeabi-v7a,arm64-v8a/' mobile/android/gradle.properties
           fi
-          # Embed the JS bundle & assets directly inside app-debug.apk so it runs standalone on any phone (no Metro needed)
+          # Embed JS bundle & assets directly inside APK so it runs standalone without Metro
           sed -i 's/^react {/react {\n    debuggableVariants = []/' mobile/android/app/build.gradle
       - name: Install mobile dependencies & typecheck
         working-directory: mobile
@@ -112,3 +115,16 @@ jobs:
           name: alaap-android-apk
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+      - name: Prepare direct-download APK asset
+        run: cp mobile/android/app/build/outputs/apk/debug/app-debug.apk Alaap-Android.apk
+      - name: Publish direct-download APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: Alaap Android APK (Latest)
+          body: |
+            Direct-download standalone **Alaap** Android APK (`Alaap-Android.apk`).
+            Tap the file below on your Android phone to download and install directly — no unzip or login required.
+            *(Allow "Install unknown apps" if prompted.)*
+          files: Alaap-Android.apk
+          make_latest: true
