@@ -19,6 +19,8 @@ export function WelcomeScreen({ navigation }: any) {
           <PrimaryButton title="Create Private Account" onPress={() => navigation.navigate('Register')} />
           <View style={{ height: 12 }} />
           <PrimaryButton title="Sign In with Username" variant="secondary" onPress={() => navigation.navigate('Login')} />
+          <View style={{ height: 12 }} />
+          <PrimaryButton title="Server Settings (Backend URL)" variant="secondary" onPress={() => navigation.navigate('ServerSettings')} />
         </View>
       </View>
     </Screen>

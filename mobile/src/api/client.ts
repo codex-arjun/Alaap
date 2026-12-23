@@ -1,5 +1,5 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
-import { ENV } from '../config/env';
+import { getApiBaseUrl } from '../config/env';
 import { secureStorage } from '../services/secureStorage';
 import type {
   ApiEnvelope,
@@ -20,7 +20,7 @@ import type {
 } from '../types';
 
 export const http = axios.create({
-  baseURL: ENV.API_BASE_URL,
+  baseURL: getApiBaseUrl(),
   timeout: 15000,
   headers: { 'Content-Type': 'application/json' },
 });
@@ -33,6 +33,7 @@ export function setAccessToken(token: string | null) {
 }
 
 http.interceptors.request.use(async (config) => {
+  config.baseURL = getApiBaseUrl();
   if (!accessTokenCache) {
     const stored = await secureStorage.getTokens();
     accessTokenCache = stored?.accessToken ?? null;
@@ -55,7 +56,7 @@ http.interceptors.response.use(
           if (!stored?.refreshToken) return null;
           try {
             const { data } = await axios.post<ApiEnvelope<AuthResponse>>(
-              `${ENV.API_BASE_URL}/auth/refresh`,
+              `${getApiBaseUrl()}/auth/refresh`,
               { refreshToken: stored.refreshToken },
             );
             const next = data.data;

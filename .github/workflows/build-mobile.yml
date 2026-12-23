@@ -52,17 +52,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Configure placeholder or custom backend URL
+      - name: Override backend URL if supplied via Run workflow
+        if: ${{ inputs.api_base_url != '' }}
         run: |
-          API_URL="${{ inputs.api_base_url || 'https://api.alaap.example/api/v1' }}"
-          WS_URL="${{ inputs.ws_url || 'wss://api.alaap.example/ws' }}"
-          cat > mobile/src/config/env.ts <<EOF
-          export const ENV = {
-            API_BASE_URL: '${API_URL}',
-            WS_URL: '${WS_URL}',
-          };
-          EOF
-          cat mobile/src/config/env.ts
+          API_URL="${{ inputs.api_base_url }}"
+          WS_URL="${{ inputs.ws_url }}"
+          sed -i "s|API_BASE_URL: '.*'|API_BASE_URL: '${API_URL}'|" mobile/src/config/env.ts
+          sed -i "s|WS_URL: '.*'|WS_URL: '${WS_URL}'|" mobile/src/config/env.ts
+          head -n 10 mobile/src/config/env.ts
       - name: Bootstrap native Android Gradle project (RN 0.76.6)
         run: |
           cp mobile/android/app/src/main/AndroidManifest.xml /tmp/alaap-AndroidManifest.xml

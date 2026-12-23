@@ -11,7 +11,7 @@ import type {
   ReportRow,
 } from '../types';
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8090/api/v1';
 
 export const ADMIN_TOKEN_KEY = 'alaap_admin_access_token';
 export const ADMIN_PROFILE_KEY = 'alaap_admin_profile';

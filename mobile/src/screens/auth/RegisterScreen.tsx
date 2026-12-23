@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Field, PrimaryButton, Screen } from '../../components/UI';
+import { getApiBaseUrl } from '../../config/env';
 import { useAuthStore } from '../../store/authStore';
 import { colors, radius, spacing } from '../../theme/tokens';
 
@@ -58,7 +59,11 @@ export function RegisterScreen({ navigation }: any) {
         preferredLanguage: language.trim() || 'en',
       });
     } catch (err: any) {
-      Alert.alert('Registration failed', err.response?.data?.message || 'Unable to create account');
+      const serverMsg = err.response?.data?.message;
+      const detail = serverMsg
+        ? serverMsg
+        : `Cannot reach backend at:\n${getApiBaseUrl()}\n\nTap "Server Settings" to set your live server URL or PC Wi-Fi IP.`;
+      Alert.alert('Registration failed', detail);
     } finally {
       setLoading(false);
     }
@@ -80,6 +85,8 @@ export function RegisterScreen({ navigation }: any) {
         <PrimaryButton title="Register" onPress={submit} loading={loading} />
         <View style={{ height: 12 }} />
         <PrimaryButton title="Already have an account? Sign In" variant="secondary" onPress={() => navigation.navigate('Login')} />
+        <View style={{ height: 12 }} />
+        <PrimaryButton title="Server Settings (Backend URL)" variant="secondary" onPress={() => navigation.navigate('ServerSettings')} />
       </ScrollView>
     </Screen>
   );

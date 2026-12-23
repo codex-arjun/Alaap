@@ -1,5 +1,5 @@
 import { Client, IMessage } from '@stomp/stompjs';
-import { ENV } from '../config/env';
+import { getWsUrl } from '../config/env';
 import type { ChatMessage, NotificationItem } from '../types';
 
 export interface CallSignalEvent {
@@ -28,7 +28,7 @@ class AlaapWebSocketService {
   connect(accessToken: string, handlers: Handlers) {
     this.disconnect();
     const client = new Client({
-      brokerURL: ENV.WS_URL,
+      brokerURL: getWsUrl(),
       connectHeaders: {
         Authorization: `Bearer ${accessToken}`,
       },

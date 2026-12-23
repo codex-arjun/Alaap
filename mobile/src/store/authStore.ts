@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { Platform } from 'react-native';
 import { api, setAccessToken } from '../api/client';
+import { hydrateServerUrls } from '../config/env';
 import { cryptoService } from '../services/cryptoService';
 import { registerPushNotifications } from '../services/notificationService';
 import { secureStorage } from '../services/secureStorage';
@@ -38,6 +39,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   pendingRecoveryCodes: null,
 
   hydrate: async () => {
+    await hydrateServerUrls();
     const tokens = await secureStorage.getTokens();
     if (!tokens?.accessToken) {
       set({ isHydrated: true, isAuthenticated: false, profile: null });

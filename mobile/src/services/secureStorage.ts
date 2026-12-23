@@ -2,6 +2,12 @@ import * as Keychain from 'react-native-keychain';
 
 const SERVICE_TOKENS = 'app.alaap.tokens';
 const SERVICE_E2EE_KEY = 'app.alaap.e2ee_identity';
+const SERVICE_SERVER = 'app.alaap.server_config';
+
+export interface ServerConfig {
+  apiBaseUrl: string;
+  wsUrl: string;
+}
 
 export interface StoredTokens {
   accessToken: string;
@@ -46,6 +52,23 @@ export const secureStorage = {
       const creds = await Keychain.getGenericPassword({ service: SERVICE_E2EE_KEY });
       if (!creds) return null;
       return JSON.parse(creds.password);
+    } catch {
+      return null;
+    }
+  },
+
+  async saveServerConfig(config: ServerConfig): Promise<void> {
+    await Keychain.setGenericPassword('server', JSON.stringify(config), {
+      service: SERVICE_SERVER,
+      accessible: Keychain.ACCESSIBLE.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
+    });
+  },
+
+  async getServerConfig(): Promise<ServerConfig | null> {
+    try {
+      const creds = await Keychain.getGenericPassword({ service: SERVICE_SERVER });
+      if (!creds) return null;
+      return JSON.parse(creds.password) as ServerConfig;
     } catch {
       return null;
     }

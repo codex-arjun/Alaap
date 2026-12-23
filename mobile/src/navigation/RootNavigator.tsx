@@ -13,6 +13,7 @@ import { colors } from '../theme/tokens';
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { RecoveryScreen } from '../screens/auth/RecoveryScreen';
 import { RegisterScreen } from '../screens/auth/RegisterScreen';
+import { ServerSettingsScreen } from '../screens/auth/ServerSettingsScreen';
 import { SplashScreen } from '../screens/auth/SplashScreen';
 import { WelcomeScreen } from '../screens/auth/WelcomeScreen';
 import { CallHistoryScreen } from '../screens/calls/CallHistoryScreen';
@@ -125,6 +126,7 @@ export function RootNavigator() {
             <Stack.Screen name="Register" component={RegisterScreen} options={{ title: 'Create Account' }} />
             <Stack.Screen name="Login" component={LoginScreen} options={{ title: 'Sign In' }} />
             <Stack.Screen name="Recovery" component={RecoveryScreen} options={{ title: 'Recover Account' }} />
+            <Stack.Screen name="ServerSettings" component={ServerSettingsScreen} options={{ title: 'Server Settings' }} />
           </>
         ) : (
           <>
