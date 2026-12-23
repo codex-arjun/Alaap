@@ -1,0 +1,19 @@
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+infra/certs/
+*.pem
+*.key
+
+# Firebase native credentials
+mobile/android/app/google-services.json
+mobile/ios/GoogleService-Info.plist
+
+# Build outputs & dependencies
+**/node_modules/
+**/dist/
+backend/target/
+*.log
+.DS_Store
+Thumbs.db

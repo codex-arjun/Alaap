@@ -1,0 +1,97 @@
+name: Alaap CI — Backend, Admin & Mobile APK Build
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: 'Backend REST API URL baked into the APK'
+        required: false
+        default: 'https://api.alaap.example/api/v1'
+      ws_url:
+        description: 'Backend WebSocket URL baked into the APK'
+        required: false
+        default: 'wss://api.alaap.example/ws'
+
+jobs:
+  backend-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B -f backend/pom.xml test package
+
+  admin-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix admin-dashboard install --no-audit --no-fund
+      - run: npm --prefix admin-dashboard run build
+
+  android-apk:
+    runs-on: ubuntu-latest
+    env:
+      GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Configure placeholder or custom backend URL
+        run: |
+          API_URL="${{ inputs.api_base_url || 'https://api.alaap.example/api/v1' }}"
+          WS_URL="${{ inputs.ws_url || 'wss://api.alaap.example/ws' }}"
+          cat > mobile/src/config/env.ts <<EOF
+          export const ENV = {
+            API_BASE_URL: '${API_URL}',
+            WS_URL: '${WS_URL}',
+          };
+          EOF
+          cat mobile/src/config/env.ts
+      - name: Bootstrap native Android Gradle project (RN 0.76.6)
+        run: |
+          cp mobile/android/app/src/main/AndroidManifest.xml /tmp/alaap-AndroidManifest.xml
+          npx --yes @react-native-community/cli@15.0.1 init Alaap --version 0.76.6 --skip-install --directory /tmp/alaap-rn
+          mkdir -p mobile/android
+          cp -rn /tmp/alaap-rn/android/. mobile/android/
+          cp -f /tmp/alaap-AndroidManifest.xml mobile/android/app/src/main/AndroidManifest.xml
+          # Use Classic Bridge architecture for reliable autolinking across WebRTC + VisionCamera
+          if grep -q '^newArchEnabled=' mobile/android/gradle.properties; then
+            sed -i 's/^newArchEnabled=.*/newArchEnabled=false/' mobile/android/gradle.properties
+          else
+            echo 'newArchEnabled=false' >> mobile/android/gradle.properties
+          fi
+          # Remove unsupported RN 0.76 lint/release blockers & include arm64-v8a + armeabi-v7a
+          if grep -q '^reactNativeArchitectures=' mobile/android/gradle.properties; then
+            sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=armeabi-v7a,arm64-v8a/' mobile/android/gradle.properties
+          fi
+          # Embed the JS bundle & assets directly inside app-debug.apk so it runs standalone on any phone (no Metro needed)
+          sed -i 's/^react {/react {\n    debuggableVariants = []/' mobile/android/app/build.gradle
+      - name: Install mobile dependencies & typecheck
+        working-directory: mobile
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          npm run typecheck
+      - name: Build installable Android APK (debug, self-signed, universal)
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Upload Alaap Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: alaap-android-apk
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30

@@ -1,0 +1,31 @@
+# Production override adding TLS-terminating Nginx reverse proxy and TURNS support
+# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: alaap-nginx
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - admin-dashboard
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infra/nginx/nginx-tls.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./infra/certs:/etc/nginx/certs:ro
+    networks:
+      - alaap-net
+
+  backend:
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      ALAAP_REALTIME_REDIS_RELAY_ENABLED: "true"
+
+  coturn:
+    ports:
+      - "5349:5349/tcp"
+      - "5349:5349/udp"
+    volumes:
+      - ./infra/coturn/turnserver.conf:/etc/coturn/turnserver.conf:ro
+      - ./infra/certs:/etc/coturn/certs:ro

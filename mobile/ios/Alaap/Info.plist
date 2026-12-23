@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDisplayName</key>
+  <string>Alaap</string>
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLName</key>
+      <string>com.alaap.mobile</string>
+      <key>CFBundleURLSchemes</key>
+      <array>
+        <string>alaap</string>
+      </array>
+    </dict>
+  </array>
+  <key>NSCameraUsageDescription</key>
+  <string>Alaap uses your camera to scan QR connection codes and make encrypted video calls.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Alaap uses your microphone for voice messages and encrypted voice/video calls.</string>
+  <key>NSPhotoLibraryUsageDescription</key>
+  <string>Alaap needs photo library access to share encrypted images and set your profile picture.</string>
+  <key>UIBackgroundModes</key>
+  <array>
+    <string>remote-notification</string>
+    <string>voip</string>
+    <string>audio</string>
+  </array>
+</dict>
+</plist>

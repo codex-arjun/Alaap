@@ -1,0 +1,101 @@
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: alaap-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/alaap}
+    username: ${DB_USERNAME:alaap_user}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 20000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 5000ms
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 55MB
+
+alaap:
+  security:
+    jwt:
+      user-secret: ${JWT_USER_SECRET:}
+      admin-secret: ${JWT_ADMIN_SECRET:}
+      access-ttl-seconds: ${JWT_ACCESS_TTL_SECONDS:900}
+      refresh-ttl-seconds: ${JWT_REFRESH_TTL_SECONDS:2592000}
+    login:
+      max-failed-attempts: 5
+      lock-duration-minutes: 15
+    rate-limit:
+      auth-requests-per-minute: 20
+      api-requests-per-minute: 120
+    cors:
+      allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://localhost:8081}
+  bootstrap-admin:
+    username: ${BOOTSTRAP_ADMIN_USERNAME:superadmin}
+    full-name: ${BOOTSTRAP_ADMIN_FULL_NAME:Alaap Super Administrator}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+  storage:
+    endpoint: ${STORAGE_ENDPOINT:http://localhost:9000}
+    public-url: ${STORAGE_PUBLIC_URL:http://localhost:9000}
+    access-key: ${STORAGE_ACCESS_KEY:}
+    secret-key: ${STORAGE_SECRET_KEY:}
+    bucket: ${STORAGE_BUCKET:alaap-media}
+    region: ${STORAGE_REGION:us-east-1}
+  webrtc:
+    stun-urls: ${STUN_URLS:stun:stun.l.google.com:19302}
+    turn-urls: ${TURN_URLS:turn:localhost:3478?transport=udp}
+    turn-shared-secret: ${TURN_SHARED_SECRET:}
+    turn-credential-ttl-seconds: ${TURN_CREDENTIAL_TTL_SECONDS:3600}
+  fcm:
+    enabled: ${FCM_ENABLED:false}
+    credentials-path: ${FCM_CREDENTIALS_PATH:}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+logging:
+  level:
+    root: INFO
+    com.alaap: INFO
+    org.springframework.security: WARN
